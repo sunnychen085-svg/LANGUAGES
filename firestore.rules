@@ -1,0 +1,524 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sunnychen085@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['en', 'zh', 'yue', 'ru', 'ja', 'fr', 'de', 'ko', 'es'];
+    }
+
+    function isValidNativeLanguage(lang) {
+      return lang is string && lang in ['vi', 'en', 'zh', 'yue', 'ru', 'ja', 'fr', 'de', 'ko', 'es'];
+    }
+
+    function isValidLevel(level) {
+      return level is string && level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalDateStr(d) {
+      return d is string && (d.size() == 0 || (d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$')));
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function parentEbookExists(userId, ebookId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/ebooks/$(ebookId));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'photoURL', 'activeLanguage', 'targetLevel',
+        'dailyGoalMinutes', 'reminderEnabled', 'reminderTime', 'theme',
+        'currentStreak', 'longestStreak', 'lastStudyDate', 'totalXp', 'totalMinutes',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'photoURL', 'activeLanguage', 'nativeLanguage', 'targetLevel',
+        'dailyGoalMinutes', 'reminderEnabled', 'reminderTime', 'theme',
+        'currentStreak', 'longestStreak', 'lastStudyDate', 'totalXp', 'totalMinutes',
+        'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == request.auth.uid && data.uid == userId && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() <= 100
+      && data.email is string && data.email.size() <= 200
+      && data.photoURL is string && data.photoURL.size() <= 500
+      && isValidLanguage(data.activeLanguage)
+      && (!('nativeLanguage' in data) || isValidNativeLanguage(data.nativeLanguage))
+      && isValidLevel(data.targetLevel)
+      && data.dailyGoalMinutes is number && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 180
+      && data.reminderEnabled is bool
+      && data.reminderTime is string && data.reminderTime.size() == 5 && data.reminderTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+      && data.theme is string && data.theme in ['light', 'dark']
+      && data.currentStreak is number && data.currentStreak >= 0 && data.currentStreak <= 10000
+      && data.longestStreak is number && data.longestStreak >= 0 && data.longestStreak <= 10000
+      && isValidOptionalDateStr(data.lastStudyDate)
+      && data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 10000000
+      && data.totalMinutes is number && data.totalMinutes >= 0 && data.totalMinutes <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSrsCard(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'itemId', 'language', 'category', 'level', 'front', 'back', 'example',
+        'easeFactor', 'interval', 'repetitions', 'status', 'nextReviewDate', 'lastReviewedDate',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'itemId', 'language', 'category', 'level', 'front', 'back', 'example',
+        'easeFactor', 'interval', 'repetitions', 'status', 'nextReviewDate', 'lastReviewedDate',
+        'createdAt', 'updatedAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 80 && data.itemId.matches('^[a-zA-Z0-9_\\-]+$')
+      && isValidLanguage(data.language)
+      && data.category is string && data.category in ['vocabulary', 'grammar', 'collocation', 'idiom', 'custom']
+      && isValidLevel(data.level)
+      && data.front is string && data.front.size() >= 1 && data.front.size() <= 300
+      && data.back is string && data.back.size() >= 1 && data.back.size() <= 600
+      && data.example is string && data.example.size() <= 500
+      && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 5.0
+      && data.interval is number && data.interval >= 0 && data.interval <= 3650
+      && data.repetitions is number && data.repetitions >= 0 && data.repetitions <= 1000
+      && data.status is string && data.status in ['new', 'learning', 'review', 'mastered']
+      && isValidDateStr(data.nextReviewDate)
+      && isValidOptionalDateStr(data.lastReviewedDate)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyStudyLog(data, userId, dateKey) {
+      return data.keys().hasAll([
+        'userId', 'date', 'language', 'minutesStudied', 'xpEarned', 'cardsReviewed',
+        'grammarDone', 'vocabDone', 'collocationDone', 'listeningDone', 'speakingDone', 'aiChecksDone',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'date', 'language', 'minutesStudied', 'xpEarned', 'cardsReviewed',
+        'grammarDone', 'vocabDone', 'collocationDone', 'listeningDone', 'speakingDone', 'aiChecksDone',
+        'createdAt', 'updatedAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && isValidDateStr(data.date) && data.date == dateKey
+      && isValidLanguage(data.language)
+      && data.minutesStudied is number && data.minutesStudied >= 0 && data.minutesStudied <= 1440
+      && data.xpEarned is number && data.xpEarned >= 0 && data.xpEarned <= 50000
+      && data.cardsReviewed is number && data.cardsReviewed >= 0 && data.cardsReviewed <= 5000
+      && data.grammarDone is number && data.grammarDone >= 0 && data.grammarDone <= 500
+      && data.vocabDone is number && data.vocabDone >= 0 && data.vocabDone <= 500
+      && data.collocationDone is number && data.collocationDone >= 0 && data.collocationDone <= 500
+      && data.listeningDone is number && data.listeningDone >= 0 && data.listeningDone <= 500
+      && data.speakingDone is number && data.speakingDone >= 0 && data.speakingDone <= 500
+      && data.aiChecksDone is number && data.aiChecksDone >= 0 && data.aiChecksDone <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAiCorrectionLog(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'language', 'sourceType', 'originalText', 'correctedText',
+        'errorCount', 'estimatedLevel', 'summary', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'language', 'sourceType', 'originalText', 'correctedText',
+        'errorCount', 'estimatedLevel', 'summary', 'createdAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && isValidLanguage(data.language)
+      && data.sourceType is string && data.sourceType in ['writing', 'speaking']
+      && data.originalText is string && data.originalText.size() >= 1 && data.originalText.size() <= 2000
+      && data.correctedText is string && data.correctedText.size() >= 1 && data.correctedText.size() <= 2000
+      && data.errorCount is number && data.errorCount >= 0 && data.errorCount <= 100
+      && isValidLevel(data.estimatedLevel)
+      && data.summary is string && data.summary.size() <= 600
+      && data.createdAt is timestamp;
+    }
+
+    function isValidVideoTranscript(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'fileName', 'mediaKind', 'durationSec', 'targetLanguage', 'nativeLanguage',
+        'title', 'detectedLanguage', 'phoneticSystem', 'summary', 'segments', 'keyVocab', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'fileName', 'mediaKind', 'durationSec', 'targetLanguage', 'nativeLanguage',
+        'title', 'detectedLanguage', 'phoneticSystem', 'summary', 'segments', 'keyVocab', 'createdAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && data.fileName is string && data.fileName.size() <= 180
+      && data.mediaKind is string && data.mediaKind in ['video', 'audio']
+      && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 7200
+      && isValidLanguage(data.targetLanguage)
+      && isValidNativeLanguage(data.nativeLanguage)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+      && data.detectedLanguage is string && data.detectedLanguage.size() <= 60
+      && data.phoneticSystem is string && data.phoneticSystem.size() <= 80
+      && data.summary is string && data.summary.size() <= 800
+      && data.segments is list && data.segments.size() >= 1 && data.segments.size() <= 120 && data.segments[0] is map
+      && data.keyVocab is list && data.keyVocab.size() <= 15 && (data.keyVocab.size() == 0 || data.keyVocab[0] is map)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidEbookDocument(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'title', 'fileName', 'language', 'nativeLanguage',
+        'totalPages', 'scannedPages', 'lastScannedPage',
+        'unitCount', 'exerciseCount', 'completedExercises',
+        'status', 'summary', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'title', 'fileName', 'language', 'nativeLanguage',
+        'totalPages', 'scannedPages', 'lastScannedPage',
+        'unitCount', 'exerciseCount', 'completedExercises',
+        'status', 'summary', 'createdAt', 'updatedAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+      && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+      && isValidLanguage(data.language)
+      && isValidNativeLanguage(data.nativeLanguage)
+      && data.totalPages is number && data.totalPages >= 1 && data.totalPages <= 3000
+      && data.scannedPages is number && data.scannedPages >= 0 && data.scannedPages <= data.totalPages
+      && data.lastScannedPage is number && data.lastScannedPage >= 0 && data.lastScannedPage <= data.totalPages
+      && data.unitCount is number && data.unitCount >= 0 && data.unitCount <= 1000
+      && data.exerciseCount is number && data.exerciseCount >= 0 && data.exerciseCount <= 20000
+      && data.completedExercises is number && data.completedExercises >= 0 && data.completedExercises <= 20000
+      && data.status is string && data.status in ['scanning', 'paused', 'completed', 'error']
+      && data.summary is string && data.summary.size() <= 800
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEbookUnit(data, userId, ebookId) {
+      return data.keys().hasAll([
+        'userId', 'ebookId', 'orderIndex', 'pageStart', 'pageEnd',
+        'title', 'titleVi', 'aiSummaryVi',
+        'lessonSections', 'keyVocab', 'exercises', 'progress',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'ebookId', 'orderIndex', 'pageStart', 'pageEnd',
+        'title', 'titleVi', 'aiSummaryVi',
+        'lessonSections', 'keyVocab', 'exercises', 'progress',
+        'createdAt', 'updatedAt'
+      ])
+      && data.userId is string && data.userId == request.auth.uid && data.userId == userId
+      && data.ebookId is string && data.ebookId == ebookId && isValidId(data.ebookId)
+      && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 2000
+      && data.pageStart is number && data.pageStart >= 1 && data.pageStart <= 3000
+      && data.pageEnd is number && data.pageEnd >= data.pageStart && data.pageEnd <= 3000
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.titleVi is string && data.titleVi.size() <= 200
+      && data.aiSummaryVi is string && data.aiSummaryVi.size() <= 1000
+      && data.lessonSections is list && data.lessonSections.size() <= 25 && (data.lessonSections.size() == 0 || data.lessonSections[0] is map)
+      && data.keyVocab is list && data.keyVocab.size() <= 40 && (data.keyVocab.size() == 0 || data.keyVocab[0] is map)
+      && data.exercises is list && data.exercises.size() <= 25 && (data.exercises.size() == 0 || data.exercises[0] is map)
+      && data.progress is map
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTextOverride(data, overrideId) {
+      return data.keys().hasAll([
+        'overrideKey', 'originalText', 'customText', 'scope',
+        'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'overrideKey', 'originalText', 'customText', 'scope',
+        'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+      ])
+      && data.overrideKey is string && data.overrideKey == overrideId && isValidId(data.overrideKey)
+      && data.originalText is string && data.originalText.size() >= 1 && data.originalText.size() <= 2000
+      && data.customText is string && data.customText.size() <= 4000
+      && data.scope is string && data.scope.size() >= 1 && data.scope.size() <= 80 && data.scope.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.isPublished is bool
+      && data.updatedBy is string && data.updatedBy == request.auth.uid && isValidId(data.updatedBy)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminId} (Server-managed Admin Registry) ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Collection: /textOverrides/{overrideId} (Admin Live Text CMS) ---
+    match /textOverrides/{overrideId} {
+      allow get: if isValidId(overrideId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(overrideId)
+        && isValidTextOverride(incoming(), overrideId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(overrideId)
+        && isValidTextOverride(incoming(), overrideId)
+        && incoming().overrideKey == existing().overrideKey
+        && incoming().originalText == existing().originalText
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && (
+          // Action: Update published text override content or scope
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customText', 'scope', 'isPublished', 'updatedBy', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(overrideId) && isAdmin();
+    }
+
+    // --- Collection: /users/{userId} (PII Isolated to Owner) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          // Action 1: Update preferences, profile customization & daily reminder settings
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'activeLanguage', 'nativeLanguage', 'targetLevel',
+            'dailyGoalMinutes', 'reminderEnabled', 'reminderTime', 'theme', 'updatedAt'
+          ]) ||
+          // Action 2: Record study progress & streak update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'currentStreak', 'longestStreak', 'lastStudyDate', 'totalXp', 'totalMinutes', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      // --- Subcollection: /users/{userId}/srsCards/{cardId} ---
+      match /srsCards/{cardId} {
+        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isValidSrsCard(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isValidSrsCard(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().itemId == existing().itemId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            isAdmin() ||
+            // Action: Review SRS Card (SM-2 update)
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'easeFactor', 'interval', 'repetitions', 'status',
+              'nextReviewDate', 'lastReviewedDate', 'updatedAt'
+            ])
+          );
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(cardId)
+          && parentUserExists(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/dailyLogs/{dateKey} ---
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(dateKey)
+          && isValidDailyStudyLog(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(dateKey)
+          && isValidDailyStudyLog(incoming(), userId, dateKey)
+          && incoming().userId == existing().userId
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            isAdmin() ||
+            // Action: Increment daily study counters
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'language', 'minutesStudied', 'xpEarned', 'cardsReviewed',
+              'grammarDone', 'vocabDone', 'collocationDone', 'listeningDone',
+              'speakingDone', 'aiChecksDone', 'updatedAt'
+            ])
+          );
+        allow delete: if false;
+      }
+
+      // --- Subcollection: /users/{userId}/aiCorrections/{correctionId} ---
+      match /aiCorrections/{correctionId} {
+        allow get: if isValidId(userId) && isValidId(correctionId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(correctionId)
+          && isValidAiCorrectionLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(correctionId)
+          && parentUserExists(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/videoTranscripts/{transcriptId} ---
+      match /videoTranscripts/{transcriptId} {
+        allow get: if isValidId(userId) && isValidId(transcriptId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transcriptId)
+          && isValidVideoTranscript(incoming(), userId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(transcriptId)
+          && parentUserExists(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/ebooks/{ebookId} ---
+      match /ebooks/{ebookId} {
+        allow get: if isValidId(userId) && isValidId(ebookId) && isOwner(userId) && parentUserExists(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(ebookId)
+          && isValidEbookDocument(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(ebookId)
+          && isValidEbookDocument(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().fileName == existing().fileName
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId)
+          && (
+            isAdmin() ||
+            // Action: Update scan progress, title, summary, or completion counters
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'scannedPages', 'lastScannedPage',
+              'unitCount', 'exerciseCount', 'completedExercises',
+              'status', 'summary', 'updatedAt'
+            ])
+          );
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(ebookId)
+          && parentUserExists(userId);
+
+        // --- Nested Subcollection: /users/{userId}/ebooks/{ebookId}/units/{unitId} ---
+        match /units/{unitId} {
+          allow get: if isValidId(userId) && isValidId(ebookId) && isValidId(unitId)
+            && isOwner(userId) && parentUserExists(userId) && parentEbookExists(userId, ebookId);
+          allow list: if isValidId(userId) && isValidId(ebookId) && isOwner(userId)
+            && resource.data.userId == request.auth.uid
+            && resource.data.ebookId == ebookId;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(ebookId)
+            && isValidId(unitId)
+            && isValidEbookUnit(incoming(), userId, ebookId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && parentUserExists(userId)
+            && parentEbookExists(userId, ebookId);
+          allow update: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(ebookId)
+            && isValidId(unitId)
+            && isValidEbookUnit(incoming(), userId, ebookId)
+            && incoming().userId == existing().userId
+            && incoming().ebookId == existing().ebookId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && parentUserExists(userId)
+            && parentEbookExists(userId, ebookId)
+            && (
+              isAdmin() ||
+              // Action 1: Save interactive exercise progress & score
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'progress', 'updatedAt'
+              ]) ||
+              // Action 2: Refresh/append scanned lesson & exercises for this unit
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'pageEnd', 'title', 'titleVi', 'aiSummaryVi',
+                'lessonSections', 'keyVocab', 'exercises', 'updatedAt'
+              ])
+            );
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(ebookId)
+            && isValidId(unitId)
+            && parentUserExists(userId)
+            && parentEbookExists(userId, ebookId);
+        }
+      }
+    }
+  }
+}

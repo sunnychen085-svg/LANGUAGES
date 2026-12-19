@@ -1,0 +1,276 @@
+import type {
+  CollocationItem,
+  GrammarRule,
+  ListeningExercise,
+  SpeakingPrompt,
+} from '../types/learning';
+
+export const ZH_RU_GRAMMAR_RULES: GrammarRule[] = [
+  // --- CHINESE GRAMMAR ---
+  {
+    id: 'zh_gr_a1_shi',
+    language: 'zh',
+    level: 'A1',
+    title: 'Câu chữ 是 (shì) & Trợ từ 的 (de)',
+    titleVi: 'Cấu trúc khẳng định "là" và sở hữu trong tiếng Trung',
+    formula: 'Chủ ngữ + 是 + Danh từ  |  Người sở hữu + 的 + Danh từ',
+    negativeFormula: 'Chủ ngữ + 不是 + Danh từ',
+    questionFormula: 'Chủ ngữ + 是 + Danh từ + 吗？',
+    usageVi: 'Giới thiệu danh tính, nghề nghiệp, quốc tịch và diễn đạt mối quan hệ sở hữu cơ bản (HSK 1).',
+    signalWords: ['是', '不是', '的', '吗'],
+    examples: [
+      { en: '这是我的中文笔记本。(Zhè shì wǒ de Zhōngwén bǐjìběn.)', vi: 'Đây là quyển sổ ghi chép tiếng Trung của tôi.' },
+      { en: '她不是学生，她是设计师。(Tā bú shì xuésheng, tā shì shèjìshī.)', vi: 'Cô ấy không phải học sinh, cô ấy là nhà thiết kế.' },
+    ],
+    commonMistake: {
+      wrong: '我很高兴是今天。 / 我是很高兴。',
+      right: '我今天很高兴。(Wǒ jīntiān hěn gāoxìng.)',
+      noteVi: 'Trong tiếng Trung KHÔNG dùng 是 trước tính từ đơn thuần; dùng phó từ mức độ như 很 (hěn) thay thế.',
+    },
+    quiz: {
+      question: '这只可爱的小猫 ______ 我姐姐的。',
+      options: ['很', '是', '在', '有'],
+      correctIndex: 1,
+      explanationVi: 'Nối chủ ngữ với cụm sở hữu "của chị gái tôi" dùng động từ "是".',
+    },
+  },
+  {
+    id: 'zh_gr_b1_ba_sentence',
+    language: 'zh',
+    level: 'B1',
+    title: 'Câu chữ 把 (bǎ) — Nhấn mạnh xử lý tân ngữ',
+    titleVi: 'Cấu trúc câu chữ 把 (HSK 3–4)',
+    formula: 'S + 把 + O (xác định) + V + Thành phần bổ ngữ (完 / 好 / 在 / 给...)',
+    negativeFormula: 'S + 没(有) + 把 + O + V + Bổ ngữ',
+    usageVi: 'Diễn tả hành động làm thay đổi trạng thái hoặc vị trí của một đối tượng cụ thể đã biết rõ.',
+    signalWords: ['把 ... 放在', '把 ... 写完', '把 ... 记住'],
+    examples: [
+      { en: '我已经把今天的生词都复习完了。(Wǒ yǐjīng bǎ jīntiān de shēngcí dōu fùxí wán le.)', vi: 'Tôi đã ôn xong hết toàn bộ từ mới hôm nay rồi.' },
+      { en: '请把这本书放在书架上。(Qǐng bǎ zhè běn shū fàng zài shūjià shàng.)', vi: 'Làm ơn đặt quyển sách này lên kệ sách.' },
+    ],
+    commonMistake: {
+      wrong: '我把作业写。',
+      right: '我把作业写完了。',
+      noteVi: 'Động từ trong câu chữ 把 không được đứng trơ một mình mà phải kèm bổ ngữ kết quả/xu hướng (完, 好, 了...).',
+    },
+    quiz: {
+      question: '请把这些新单词 ______ 复习计划里。',
+      options: ['加入', '加到', '加上了', '加在'],
+      correctIndex: 1,
+      explanationVi: '"把 + O + 加到...里" (thêm cái gì vào trong...) có bổ ngữ kết quả 到 đi kèm vị trí 里.',
+    },
+  },
+  {
+    id: 'zh_gr_c1_budan_erqie',
+    language: 'zh',
+    level: 'C1',
+    title: '不仅……而且…… & 尽管……但是……',
+    titleVi: 'Câu phức tăng tiến và nhượng bộ cao cấp (HSK 5–6)',
+    formula: '不仅 + Mệnh đề 1，而且/甚至 + Mệnh đề 2',
+    usageVi: 'Tạo lập luận sắc bén, liên kết chặt chẽ khi thuyết trình, viết luận hoặc thảo luận chuyên sâu.',
+    signalWords: ['不仅...而且...', '尽管...仍然...', '与其...不如...'],
+    examples: [
+      { en: '间隔重复不仅能减轻记忆负担，而且能显著提升长期留存率。', vi: 'Lặp lại ngắt quãng không chỉ giảm gánh nặng ghi nhớ mà còn tăng đáng kể tỷ lệ nhớ lâu dài.' },
+    ],
+    commonMistake: {
+      wrong: '他不仅喜欢看书，但是也喜欢听播客。',
+      right: '他不仅喜欢看书，而且非常喜欢听播客。',
+      noteVi: '"不仅" đi cặp với "而且 / 还 / 也" (tăng tiến), không đi với "但是" (tương phản).',
+    },
+    quiz: {
+      question: '每天听原声材料不仅锻炼听力，______ 培养地道语感。',
+      options: ['但是', '而且能', '虽然', '因为'],
+      correctIndex: 1,
+      explanationVi: 'Cặp liên từ tăng tiến chuẩn xác là "不仅...，而且...".',
+    },
+  },
+  // --- RUSSIAN GRAMMAR ---
+  {
+    id: 'ru_gr_a1_gender_cases',
+    language: 'ru',
+    level: 'A1',
+    title: 'Giống của Danh từ & Cách 6 (Giới cách — Предложный падеж)',
+    titleVi: 'Nhận diện 3 giống và cách nói "ở đâu" (в / на + Cách 6)',
+    formula: 'в / на + Danh từ (thường đổi đuôi → -е / -ии)',
+    usageVi: 'Diễn tả vị trí (ở thư viện, ở Moskva, ở nhà) hoặc chủ đề đang nói tới với giới từ "о".',
+    signalWords: ['в Москве́', 'на рабо́те', 'в библиоте́ке', 'о языке́'],
+    examples: [
+      { en: 'Ко́шка спит на столе́ ря́дом с кни́гой.', vi: 'Chú mèo ngủ trên bàn ngay cạnh quyển sách.' },
+      { en: 'Мы говори́м о ру́сской культу́ре.', vi: 'Chúng tôi đang nói về văn hóa Nga.' },
+    ],
+    commonMistake: {
+      wrong: 'Я учу́сь в университе́т.',
+      right: 'Я учу́сь в университе́те.',
+      noteVi: 'Sau giới từ chỉ vị trí "в / на" (trả lời câu hỏi где? — ở đâu), danh từ phải chia sang Cách 6 (-е).',
+    },
+    quiz: {
+      question: 'Ка́ждый ве́чер я чита́ю кни́ги в ______ (библиоте́ка).',
+      options: ['библиоте́ка', 'библиоте́ке', 'библиоте́ку', 'библиоте́кой'],
+      correctIndex: 1,
+      explanationVi: 'Danh từ giống cái tận cùng -а ("библиотека") đổi sang -е ở Cách 6: "в библиоте́ке".',
+    },
+  },
+  {
+    id: 'ru_gr_b1_verb_aspects',
+    language: 'ru',
+    level: 'B1',
+    title: 'Thể động từ tiếng Nga (НСВ vs. СВ)',
+    titleVi: 'Phân biệt Thể chưa hoàn thành (quá trình) và Hoàn thành (kết quả)',
+    formula: 'НСВ (lặp lại / đang làm: учи́ть)  ↔  СВ (đạt kết quả trọn vẹn: вы́учить)',
+    usageVi: 'Trụ cột quan trọng nhất của ngữ pháp tiếng Nga B1–B2: chọn đúng cặp động từ để thể hiện thói quen hay kết quả hoàn tất.',
+    signalWords: ['ка́ждый день (НСВ)', 'до́лго (НСВ)', 'уже́ (СВ)', 'наконе́ц (СВ)'],
+    examples: [
+      { en: 'Я до́лго учи́л эти слова́ и наконе́ц вы́учил их все.', vi: 'Tôi đã học những từ này rất lâu và cuối cùng đã thuộc hết chúng.' },
+    ],
+    commonMistake: {
+      wrong: 'Я ка́ждый день вы́учил де́сять слов.',
+      right: 'Я ка́ждый день учу́ де́сять слов.',
+      noteVi: 'Hành động lặp lại hằng ngày ("ка́ждый день") luôn dùng thể chưa hoàn thành (НСВ: учу́).',
+    },
+    quiz: {
+      question: 'Она́ уже́ ______ все ка́рточки на сего́дня!',
+      options: ['повторя́ла', 'повтори́ла', 'повторя́ет', 'бу́дет повторя́ть'],
+      correctIndex: 1,
+      explanationVi: 'Có "уже́" nhấn mạnh kết quả đã hoàn tất trọn vẹn nên dùng thể hoàn thành (СВ): "повтори́ла".',
+    },
+  },
+];
+
+export const ZH_RU_COLLOCATIONS: CollocationItem[] = [
+  {
+    id: 'zh_col_a2_yangcheng_xiguan',
+    language: 'zh',
+    level: 'A2',
+    phrase: '养成习惯 (yǎngchéng xíguàn)',
+    pattern: 'Verb + Noun',
+    meaningVi: 'hình thành thói quen',
+    avoidWrong: '做习惯 (zuò xíguàn)',
+    example: '每天早起十分钟背单词，很容易养成习惯。',
+    exampleVi: 'Mỗi ngày dậy sớm mười phút học từ vựng rất dễ hình thành thói quen.',
+    contextVi: 'Trong tiếng Trung, "tạo thói quen" luôn ghép cố định với động từ 养成 (nuôi dưỡng, hình thành).',
+    quizPrompt: '我们需要 ______ 每天按时复习的好习惯。',
+    quizOptions: ['做', '养成', '发生', '拿到'],
+    quizAnswerIndex: 1,
+  },
+  {
+    id: 'zh_col_b2_tigao_xiaolv',
+    language: 'zh',
+    level: 'B2',
+    phrase: '提高效率 (tígāo xiàolǜ)',
+    pattern: 'Verb + Noun',
+    meaningVi: 'nâng cao hiệu suất',
+    avoidWrong: '加大效率 (jiādà xiàolǜ)',
+    example: '合理安排复习间隔可以显著提高效率。',
+    exampleVi: 'Sắp xếp khoảng cách ôn tập hợp lý có thể nâng cao hiệu suất rõ rệt.',
+    contextVi: 'Cụm cực phổ biến trong công việc và HSK 5–6; đi kèm 提高 (nâng cao), 提升 (cải thiện).',
+    quizPrompt: '使用智能纠错工具能够大幅 ______ 写作效率。',
+    quizOptions: ['提高', '增加', '扩大', '成长'],
+    quizAnswerIndex: 0,
+  },
+  {
+    id: 'ru_col_b1_obratit_vnimanie',
+    language: 'ru',
+    level: 'B1',
+    phrase: 'обрати́ть внима́ние на...',
+    pattern: 'Verb + Noun',
+    meaningVi: 'chú ý tới điều gì đó',
+    avoidWrong: 'дать внима́ние (dịch từng từ tiếng Anh)',
+    example: 'Сто́ит обрати́ть внима́ние на интона́цию в вопроси́тельных предложе́ниях.',
+    exampleVi: 'Đáng để chú ý tới ngữ điệu trong các câu nghi vấn.',
+    contextVi: 'Collocation chuẩn tiếng Nga cho "pay attention to" luôn là "обрати́ть/обраща́ть внима́ние на + Cách 4".',
+    quizPrompt: 'Пожа́луйста, ______ внима́ние на оконча́ния существи́тельных.',
+    quizOptions: ['да́йте', 'обрати́те', 'сде́лайте', 'возьми́те'],
+    quizAnswerIndex: 1,
+  },
+  {
+    id: 'ru_col_b2_proizvesti_vpechatlenie',
+    language: 'ru',
+    level: 'B2',
+    phrase: 'произвести́ впечатле́ние',
+    pattern: 'Verb + Noun',
+    meaningVi: 'tạo ra ấn tượng mạnh',
+    avoidWrong: 'сде́лать впечатле́ние',
+    example: 'Её свобо́дная ру́сская речь произвела́ большу́ю ра́дость и си́льное впечатле́ние.',
+    exampleVi: 'Khả năng nói tiếng Nga trôi chảy của cô ấy đã tạo ấn tượng rất mạnh.',
+    contextVi: 'Tiếng Nga dùng động từ "произвести́" (hoàn thành) / "производи́ть" đi cùng "впечатле́ние".',
+    quizPrompt: 'Этот ую́тный кни́жный магази́н ______ на меня́ незабыва́емое впечатле́ние.',
+    quizOptions: ['сде́лал', 'произвёл', 'поста́вил', 'принёс'],
+    quizAnswerIndex: 1,
+  },
+];
+
+export const ZH_RU_LISTENING: ListeningExercise[] = [
+  {
+    id: 'zh_lis_a2_cat_cafe',
+    language: 'zh',
+    level: 'A2',
+    title: '周末在猫咪咖啡馆学习 (Cuối tuần học ở quán cà phê mèo)',
+    topicVi: 'Đời sống & thói quen học tiếng Trung',
+    durationSec: 24,
+    voiceStyle: 'Warm, clear standard Mandarin tutor',
+    transcript:
+      '周末上午，我最喜欢去家附近的一家猫咪咖啡馆复习中文。点一杯热奶茶，打开单词卡，一只橘色的小猫常常安静地趴在桌子旁边。这样轻松的环境让我每天都能坚持学习。',
+    translationVi:
+      'Sáng cuối tuần, tôi thích nhất là ghé một quán cà phê mèo gần nhà để ôn tiếng Trung. Gọi một ly trà sữa nóng, mở bộ thẻ từ vựng, một chú mèo mướp màu cam thường nằm yên lặng ngay cạnh bàn. Không gian nhẹ nhàng như thế giúp tôi kiên trì học mỗi ngày.',
+    keyVocab: ['猫咪咖啡馆', '复习', '热奶茶', '坚持学习'],
+    questions: [
+      {
+        questionVi: 'Người nói thường làm gì vào sáng cuối tuần ở quán cà phê mèo?',
+        options: ['Gặp đối tác ký hợp đồng', 'Ôn tiếng Trung bằng thẻ từ vựng', 'Xem phim hoạt hình', 'Chụp ảnh đường phố'],
+        correctIndex: 1,
+        explanationVi: 'Đoạn nghe có câu: "去家附近的一家猫咪咖啡馆复习中文... 打开单词卡".',
+      },
+    ],
+  },
+  {
+    id: 'ru_lis_a2_morning_study',
+    language: 'ru',
+    level: 'A2',
+    title: 'У́тренний ритуа́л с ча́ем и ко́шкой (Thói quen buổi sáng bên trà và mèo)',
+    topicVi: 'Thói quen buổi sáng & học tiếng Nga',
+    durationSec: 25,
+    voiceStyle: 'Clear, friendly native Russian speaker',
+    transcript:
+      'Ка́ждое у́тро я просыпа́юсь в семь часо́в, зава́риваю тёплый чай и повторя́ю де́сять ру́сских слов. Моя́ се́рая ко́шка всегда́ сади́тся ря́дом с ноутбу́ком и ти́хо мурлы́чет. Ма́ленькие шаги́ ка́ждый день прино́сят большо́й результа́т.',
+    translationVi:
+      'Mỗi sáng tôi thức dậy lúc bảy giờ, pha một tách trà ấm và ôn mười từ tiếng Nga. Chú mèo xám của tôi lúc nào cũng ngồi ngay bên cạnh máy tính và kêu gừ gừ khe khẽ. Những bước nhỏ mỗi ngày mang lại kết quả lớn.',
+    keyVocab: ['просыпа́юсь', 'повторя́ю', 'мурлы́чет', 'результа́т'],
+    questions: [
+      {
+        questionVi: 'Mỗi sáng người nói ôn bao nhiêu từ tiếng Nga?',
+        options: ['5 từ', '10 từ', '30 từ', '50 từ'],
+        correctIndex: 1,
+        explanationVi: 'Trong bài nghe: "повторя́ю де́сять ру́сских слов" (ôn 10 từ tiếng Nga).',
+      },
+    ],
+  },
+];
+
+export const ZH_RU_SPEAKING: SpeakingPrompt[] = [
+  {
+    id: 'zh_spk_a2_hobby',
+    language: 'zh',
+    level: 'A2',
+    title: '我的学习习惯 (Thói quen học tập của tôi)',
+    categoryVi: 'Giao tiếp hàng ngày (HSK 2–3)',
+    prompt: '请介绍一下你每天怎么学习外语，你最喜欢哪种复习方式？',
+    promptVi: 'Hãy giới thiệu cách bạn học ngoại ngữ mỗi ngày và phương pháp ôn tập bạn thích nhất.',
+    targetCollocations: ['养成习惯', '每天坚持', '复习生词'],
+    targetGrammar: 'Trạng từ tần suất + 每天都...',
+    sampleAnswer:
+      '我每天晚上八点都会坚持学习二十分钟中文。我最喜欢用闪卡复习生词，因为这样很容易养成习惯，而且记得很牢。',
+  },
+  {
+    id: 'ru_spk_a2_daily',
+    language: 'ru',
+    level: 'A2',
+    title: 'Как я изуча́ю ру́сский язы́к (Cách tôi học tiếng Nga)',
+    categoryVi: 'Giao tiếp hàng ngày (A2–B1)',
+    prompt: 'Расскажи́те, почему́ вы реши́ли изуча́ть ру́сский язы́к и что помога́ет вам не броса́ть заня́тия.',
+    promptVi: 'Hãy kể lý do bạn chọn học tiếng Nga và điều gì giúp bạn duy trì đều đặn không bỏ cuộc.',
+    targetCollocations: ['отли́чная привы́чка', 'обрати́ть внима́ние', 'секре́т успе́ха'],
+    targetGrammar: 'Thể động từ НСВ cho thói quen + Cách 6',
+    sampleAnswer:
+      'Я изуча́ю ру́сский язы́к, потому́ что мне нра́вится ру́сская литерату́ра и культу́ра. Ка́ждый день я повторя́ю но́вые слова́ и слу́шаю коро́ткие диало́ги — э́то помога́ет сохраня́ть мотива́цию.',
+  },
+];

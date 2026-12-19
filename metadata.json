@@ -1,0 +1,6 @@
+{
+  "name": "Fluentis — Ứng dụng Học Ngôn ngữ Thông minh",
+  "description": "Nền tảng học đa ngôn ngữ hiện đại với lộ trình CEFR A1-C2 cho Grammar, Vocabulary, Collocation, Listening, Speaking, ôn tập Spaced Repetition, lịch chuỗi streak và AI sửa lỗi.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
